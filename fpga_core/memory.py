@@ -306,7 +306,9 @@ def _gen_ecc_ram_we_wire(
             reductions.append(f"&{wem_name}[{msb}]")
         else:
             reductions.append(f"&{wem_name}[{msb}:{lsb}]")
-    inner = "{" + ", ".join(reductions) + "}"
+    # WEN is active-low (0 = write-enabled), ram_we is active-high (1 = enabled),
+    # so invert the whole byte-lane reduction with ~{...}.
+    inner = "~{" + ", ".join(reductions) + "}"
     return (
         f"wire [{nbits - 1}:0] ram_we_{block_idx} = {{{nbits}{{{we_expr}}}}} & {inner};"
     )
@@ -410,7 +412,7 @@ def _gen_cache_ecc_body(
 
     Example for 36-bit (32 data + 4 ECC)::
 
-        wire [3:0] ram_we_0 = {4{WE}} & {&WEM[31:24], ..., &WEM[7:0]};
+        wire [3:0] ram_we_0 = {4{WE}} & ~{&WEM[31:24], ..., &WEM[7:0]};
         fpga_spram #(.MEMWIDTH(32)) mem_32_0(...);
         fpga_mem   #(.MEMWIDTH(4), .NO_WEM(0)) ecc(.WEM(WEM[35:32]), ...);
     """
@@ -422,7 +424,9 @@ def _gen_cache_ecc_body(
         msb = (i + 1) * 8 - 1
         lsb = i * 8
         reductions.append(f"&{wem_name}[{msb}:{lsb}]")
-    inner = "{" + ", ".join(reductions) + "}"
+    # WEN is active-low (0 = write-enabled), ram_we is active-high (1 = enabled),
+    # so invert the whole byte-lane reduction with ~{...}.
+    inner = "~{" + ", ".join(reductions) + "}"
     ram_we_wire = (
         f"wire [{data_bytes - 1}:0] ram_we_{block_idx}"
         f" = {{{data_bytes}{{{we_expr}}}}} & {inner};"

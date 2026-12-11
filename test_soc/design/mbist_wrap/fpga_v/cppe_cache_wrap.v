@@ -137,7 +137,7 @@ output [35:0] q_4
 
   // FPGA memory instantiations
 
-  wire [3:0] ram_we_4 = {4{~gwen_4}} & {&wen_4[31:24], &wen_4[23:16], &wen_4[15:8], &wen_4[7:0]};
+  wire [3:0] ram_we_4 = {4{~gwen_4}} & ~{&wen_4[31:24], &wen_4[23:16], &wen_4[15:8], &wen_4[7:0]};
 
   fpga_spram #(
       .MEMDEPTH (1024),

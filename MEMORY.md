@@ -79,7 +79,7 @@ chip_top/                                    # 顶层 (rtl_v + fpga_v)
 | 110-bit + `dma` in name | 1×64-bit data + 9×5-bit ECC (genvar loop) |
 | 104-bit + `can`/`flexcan` in name | 1×64-bit data + 8×5-bit ECC (genvar loop) |
 
-参照 `tb/fpga/fpga_v/dma_fpgamem.v` / `can_fpgamem.v` 模板：先声明 `ram_we` wire（逐 chunk `&WEM[msb:lsb]`），再例化 data fpga_spram + generate-loop ECC fpga_spram。
+参照 `tb/fpga/fpga_v/dma_fpgamem.v` / `can_fpgamem.v` 模板：先声明 `ram_we` wire（逐 chunk `~(&WEM[msb:lsb])`，WEN active-low → ram_we active-high 取反，整体写 `~{&WEM[msb:lsb], ...}`），再例化 data fpga_spram + generate-loop ECC fpga_spram。
 
 ### 新增函数
 `_reduce_wem_mask()`, `_gen_ram_we()`, `_is_ecc_split()`, `_ecc_wem_chunks()`, `_gen_ecc_ram_we_wire()`, `_gen_ecc_split_body()`
